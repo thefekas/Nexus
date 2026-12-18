@@ -4,6 +4,24 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+//functions declaration
+void remove_newline(char *str);
+int read_input(char *buffer,size_t size);
+void tokinizing_command(char *command, char **args);
+//main function
+int main(void){
+  char command[100];
+  printf("enter the command: ");
+  if (!read_input(command,sizeof command)) {
+    return 0;
+  }
+  char *args[20];
+  printf("You entered: %s\n", command);
+  tokinizing_command(command, args);
+  for (int i = 0; args[i] != NULL; i++) {
+    printf("%s\n",args[i]);
+  }
+}
 //functions
 void remove_newline(char *str){
   str[strcspn(str,"\n")] = '\0';
@@ -33,29 +51,13 @@ int read_input(char *buffer,size_t size){
     return 0;
   }
 }
-
-int main(void)
-{
-  char prompt[100];
-  printf("enter the prompt: ");
-  if (!read_input(prompt,sizeof prompt)) {
-    return 0;
+void tokinizing_command(char *command, char **args){
+  char *token = strtok(command," ");
+  int index = 0;
+  while (token!=NULL){
+    args[index] = token;
+    token = strtok(NULL," ");
+    index++;
   }
-  printf("You entered: %s\n", prompt);
-  pid_t pid = fork();
-  if (pid<0) {
-    printf("Error\n");
-    return 1;
-  }
-  if (pid == 0) {
-    char *args[] = {"ls","-l",NULL};
-    if (execvp("ls", args) == -1) {
-      printf("execvp Error\n");
-    }
-    printf("I am the child\n");
-  }
-  else {
-    printf("I am the parent\n");
-    waitpid(pid,NULL,0);
-  }
+  args[index] = NULL;
 }
