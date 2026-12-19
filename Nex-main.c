@@ -12,17 +12,22 @@ void executing_comand(char **args);
 //main function
 int main(void){
   char command[100];
-  printf("enter the command: ");
-  if (!read_input(command,sizeof command)) {
-    return 0;
-  }
   char *args[20];
-  printf("You entered: %s\n", command);
-  tokinizing_command(command, args);
-  for (int i = 0; args[i] != NULL; i++) {
-    printf("%s\n",args[i]);
+  while(1){
+    printf("enter the command: ");
+    if (!read_input(command,sizeof command)) {
+      return 0;
+    }
+    tokinizing_command(command, args);
+    if (args[0] == NULL) {
+      continue;
+    }
+    if (strcmp(args[0],"exit")==0) {
+      break;
+    }
+    executing_comand(args);
   }
-  executing_comand(args);
+  return 0;
 }
 //functions
 void remove_newline(char *str){
