@@ -8,6 +8,7 @@
 void remove_newline(char *str);
 int read_input(char *buffer,size_t size);
 void tokinizing_command(char *command, char **args);
+void executing_comand(char **args);
 //main function
 int main(void){
   char command[100];
@@ -21,6 +22,7 @@ int main(void){
   for (int i = 0; args[i] != NULL; i++) {
     printf("%s\n",args[i]);
   }
+  executing_comand(args);
 }
 //functions
 void remove_newline(char *str){
@@ -60,4 +62,23 @@ void tokinizing_command(char *command, char **args){
     index++;
   }
   args[index] = NULL;
+}
+void executing_comand(char **args){
+  if (args[0]==NULL) {
+    return;
+  }
+  pid_t pid = fork();
+  if (pid < 0) {
+    perror("fork");
+    return;
+  }
+  if (pid == 0) {
+    if (execvp(args[0],args) == -1){
+      perror("execvp");
+      _exit(EXIT_FAILURE);
+    }
+  }
+  else {
+    waitpid(pid, NULL, 0);
+  }
 }
